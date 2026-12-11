@@ -1202,25 +1202,34 @@
 
   <!-- ============================ BRAND INTRO — pinned: floral reveals, then wordmark + mark fade in, then the reel scrolls up ============================ -->
   <style>
-    #brand-intro{position:relative;display:block;padding:0;background:var(--black);}
+    #brand-intro{position:relative;display:block;padding:0;background:var(--black);--bf-w:clamp(16px,2.6vw,42px);}
     #brand-intro .pin-inner{position:relative;min-height:100vh;overflow:hidden;background:var(--black);}
     #brand-intro .bi-floral{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;will-change:opacity,transform;}
     #brand-intro .bi-logos{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(26px,4.5vh,56px);padding:9vh clamp(24px,6vw,80px);}
     #brand-intro .bi-wordmark{display:block;width:clamp(300px,54vw,760px);height:auto;will-change:opacity;}
+    #brand-intro .bi-frame{position:absolute;inset:0;z-index:1;pointer-events:none;}
+    #brand-intro .bi-frame .bf{position:absolute;background:var(--white);will-change:transform;}
+    #brand-intro .bi-frame .bf-l{left:0;top:0;bottom:0;width:var(--bf-w);transform-origin:left center;}
+    #brand-intro .bi-frame .bf-r{right:0;top:0;bottom:0;width:var(--bf-w);transform-origin:right center;}
+    #brand-intro .bi-frame .bf-t{top:0;left:0;right:0;height:var(--bf-w);transform-origin:top center;}
+    #brand-intro .bi-frame .bf-b{bottom:0;left:0;right:0;height:var(--bf-w);transform-origin:bottom center;}
     /* Animated mode: tall scroll track, sticky stage, start hidden (JS reveals on scroll) */
     .anim #brand-intro{height:360vh;}
     .anim #brand-intro .pin-inner{position:sticky;top:0;height:100vh;min-height:0;}
     .anim #brand-intro .bi-floral{clip-path:inset(100% 0 0 0);-webkit-clip-path:inset(100% 0 0 0);}
     .anim #brand-intro .bi-wordmark{opacity:0;}
+    .anim #brand-intro .bi-frame .bf-l,.anim #brand-intro .bi-frame .bf-r{transform:scaleX(0);}
+    .anim #brand-intro .bi-frame .bf-t,.anim #brand-intro .bi-frame .bf-b{transform:scaleY(0);}
     @media(max-width:860px){
       .anim #brand-intro{height:auto;}
       .anim #brand-intro .pin-inner{position:static;height:auto;min-height:100vh;}
-      .anim #brand-intro .bi-floral,.anim #brand-intro .bi-wordmark{opacity:1!important;transform:none!important;clip-path:none!important;-webkit-clip-path:none!important;}
+      .anim #brand-intro .bi-floral,.anim #brand-intro .bi-wordmark,.anim #brand-intro .bi-frame .bf{opacity:1!important;transform:none!important;clip-path:none!important;-webkit-clip-path:none!important;}
     }
   </style>
   <section id="brand-intro" class="section-black">
     <div class="pin-inner">
       <div class="bi-floral" style="background-image:url('assets/brand-floral.jpg')" aria-hidden="true"></div>
+      <div class="bi-frame" aria-hidden="true"><span class="bf bf-l"></span><span class="bf bf-r"></span><span class="bf bf-t"></span><span class="bf bf-b"></span></div>
       <div class="bi-logos">
         <img class="bi-wordmark" src="assets/logo-primary.svg" alt="270 Hennepin — North Loop">
       </div>
@@ -1573,6 +1582,8 @@
       var bi = document.getElementById('brand-intro');
       var biFloral = bi && bi.querySelector('.bi-floral');
       var biWord = bi && bi.querySelector('.bi-wordmark');
+      var biFrameSide = bi ? bi.querySelectorAll('.bi-frame .bf-l,.bi-frame .bf-r') : [];
+      var biFrameTB = bi ? bi.querySelectorAll('.bi-frame .bf-t,.bi-frame .bf-b') : [];
       function tickBrandIntro(){
         if(!bi || !biFloral) return;
         var r = bi.getBoundingClientRect();
@@ -1580,15 +1591,20 @@
         if(maxPin <= 0){
           biFloral.style.clipPath=''; biFloral.style.webkitClipPath='';
           if(biWord) biWord.style.opacity='';
+          for(var k=0;k<biFrameSide.length;k++){ biFrameSide[k].style.transform=''; }
+          for(var m=0;m<biFrameTB.length;m++){ biFrameTB[m].style.transform=''; }
           return;
         }
         var p = clamp(-r.top / maxPin);
         var reveal = smooth(p / 0.38);              // 0   -> .38  floral wipes in bottom->top, locked in place
         var wordIn = smooth((p - 0.52) / 0.20);     // .38 -> .52  hold (pause); then .52 -> .72 wordmark fades in
+        var frameIn = smooth((p - 0.56) / 0.18);    // .56 -> .74  cream border grows in from the sides (with the logo)
         var hideTop = ((1 - reveal) * 100).toFixed(2);
         biFloral.style.clipPath = 'inset(' + hideTop + '% 0 0 0)';
         biFloral.style.webkitClipPath = biFloral.style.clipPath;
         if(biWord) biWord.style.opacity = wordIn.toFixed(3);
+        for(var j=0;j<biFrameSide.length;j++){ biFrameSide[j].style.transform = 'scaleX(' + frameIn.toFixed(3) + ')'; }
+        for(var n=0;n<biFrameTB.length;n++){ biFrameTB[n].style.transform = 'scaleY(' + frameIn.toFixed(3) + ')'; }
       }
       var ticking = false;
       // Fallback reveal (for previews/iframes where IntersectionObserver may not fire): anything within the viewport gets 'in'.
