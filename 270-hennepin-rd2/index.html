@@ -1207,16 +1207,15 @@
     #brand-intro .bi-floral{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat;will-change:opacity,transform;}
     #brand-intro .bi-logos{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(26px,4.5vh,56px);padding:9vh clamp(24px,6vw,80px);}
     #brand-intro .bi-wordmark{display:block;width:clamp(300px,54vw,760px);height:auto;will-change:opacity;}
-    #brand-intro .bi-mark{position:absolute;left:0;right:0;bottom:clamp(40px,9vh,96px);margin:0 auto;display:block;width:clamp(58px,6vw,96px);height:auto;will-change:opacity;}
     /* Animated mode: tall scroll track, sticky stage, start hidden (JS reveals on scroll) */
     .anim #brand-intro{height:360vh;}
     .anim #brand-intro .pin-inner{position:sticky;top:0;height:100vh;min-height:0;}
     .anim #brand-intro .bi-floral{clip-path:inset(100% 0 0 0);-webkit-clip-path:inset(100% 0 0 0);}
-    .anim #brand-intro .bi-wordmark,.anim #brand-intro .bi-mark{opacity:0;}
+    .anim #brand-intro .bi-wordmark{opacity:0;}
     @media(max-width:860px){
       .anim #brand-intro{height:auto;}
       .anim #brand-intro .pin-inner{position:static;height:auto;min-height:100vh;}
-      .anim #brand-intro .bi-floral,.anim #brand-intro .bi-wordmark,.anim #brand-intro .bi-mark{opacity:1!important;transform:none!important;clip-path:none!important;-webkit-clip-path:none!important;}
+      .anim #brand-intro .bi-floral,.anim #brand-intro .bi-wordmark{opacity:1!important;transform:none!important;clip-path:none!important;-webkit-clip-path:none!important;}
     }
   </style>
   <section id="brand-intro" class="section-black">
@@ -1224,7 +1223,6 @@
       <div class="bi-floral" style="background-image:url('assets/brand-floral.jpg')" aria-hidden="true"></div>
       <div class="bi-logos">
         <img class="bi-wordmark" src="assets/logo-primary.svg" alt="270 Hennepin — North Loop">
-        <img class="bi-mark" src="assets/logo-mark.svg" alt="270 Hennepin logo mark">
       </div>
     </div>
   </section>
@@ -1575,7 +1573,6 @@
       var bi = document.getElementById('brand-intro');
       var biFloral = bi && bi.querySelector('.bi-floral');
       var biWord = bi && bi.querySelector('.bi-wordmark');
-      var biMark = bi && bi.querySelector('.bi-mark');
       function tickBrandIntro(){
         if(!bi || !biFloral) return;
         var r = bi.getBoundingClientRect();
@@ -1583,18 +1580,15 @@
         if(maxPin <= 0){
           biFloral.style.clipPath=''; biFloral.style.webkitClipPath='';
           if(biWord) biWord.style.opacity='';
-          if(biMark) biMark.style.opacity='';
           return;
         }
         var p = clamp(-r.top / maxPin);
         var reveal = smooth(p / 0.38);              // 0   -> .38  floral wipes in bottom->top, locked in place
         var wordIn = smooth((p - 0.52) / 0.20);     // .38 -> .52  hold (pause); then .52 -> .72 wordmark fades in
-        var markIn = smooth((p - 0.66) / 0.20);     // .66 -> .86  mark fades in, then hold to 1
         var hideTop = ((1 - reveal) * 100).toFixed(2);
         biFloral.style.clipPath = 'inset(' + hideTop + '% 0 0 0)';
         biFloral.style.webkitClipPath = biFloral.style.clipPath;
         if(biWord) biWord.style.opacity = wordIn.toFixed(3);
-        if(biMark) biMark.style.opacity = markIn.toFixed(3);
       }
       var ticking = false;
       // Fallback reveal (for previews/iframes where IntersectionObserver may not fire): anything within the viewport gets 'in'.
